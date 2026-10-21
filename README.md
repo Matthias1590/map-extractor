@@ -10,6 +10,18 @@ It does not launch or modify VALORANT. Unreal Engine and Blender are not require
 
 ## Install and run
 
+Download `valorant-map-extractor-win-x64.zip` from [Releases](https://github.com/Matthias1590/map-extractor/releases). Extract the entire ZIP into a folder, then open PowerShell in that folder. The Windows x64 package includes the .NET runtime; you do not need Git, the SDK, or a separate .NET installation. Keep the accompanying files beside the executable.
+
+```powershell
+.\valorant-map-extractor.exe prepare
+.\valorant-map-extractor.exe list-maps --game-dir 'C:\Riot Games\VALORANT\live'
+.\valorant-map-extractor.exe extract --game-dir 'C:\Riot Games\VALORANT\live' --map Ascent --output output
+```
+
+`prepare` downloads a property-layout mapping (`valorant.usmap`), the community archive key (`archive.key`), and the Oodle decompression library into `.cache` in your current working directory. These let the extractor deserialize, decrypt, and decompress the installed game files. Run it once before extracting; extraction then works offline. Run it again after game updates to refresh the mapping and key. Parser changes may still require a newer extractor. It does not extract a map or update the executable. Use `--cache PATH` consistently if running from different folders.
+
+## Build from source
+
 Tested on Windows x64 with the .NET 10 SDK and Git. Run these commands in PowerShell:
 
 ```powershell
@@ -67,6 +79,10 @@ dotnet tests/Extractor.Tests/bin/Release/net10.0/Extractor.Tests.dll
 ```
 
 CI runs the synthetic tests without a game installation. Integration validation requires a compatible local game installation and is not run in public CI.
+
+## Publishing Windows releases
+
+On GitHub, open Releases, create a release with a version tag (for example `v0.1.0`) targeting the desired commit, and publish it. The Windows release action checks out that tag, builds and tests the source, publishes a self-contained Windows x64 package, smoke-tests the unpacked executable, and attaches the ZIP plus `SHA256SUMS.txt` to that release. Prereleases also trigger the workflow; drafts do not. Wait for the action to finish before downloading. Game assets and prepared cache files are never packaged.
 
 ## Dependencies and research
 
