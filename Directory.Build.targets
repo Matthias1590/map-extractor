@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep the upstream checkout unchanged while patching its dependency versions. -->
+  <ItemGroup Condition="'$(ManagePackageVersionsCentrally)' == 'true'">
+    <PackageVersion Include="Microsoft.Bcl.Memory" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Bcl.Memory" />
+  </ItemGroup>
+</Project>
