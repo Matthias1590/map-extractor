@@ -23,12 +23,19 @@ public sealed class MapExporter(GameAssets assets)
         var visualMeshes = new Dictionary<string, int>();
         var collisionMeshes = new Dictionary<string, CollisionPart[]>();
         var playerMeshes = new Dictionary<string, int>(); var projectileMeshes = new Dictionary<string, int>();
-        int components = 0, instances = 0, hidden = 0, noCollision = 0; var levels = new List<string>(); var failures = new List<string>();
+        int components = 0, instances = 0, hidden = 0, noCollision = 0, excluded = 0; var levels = new List<string>(); var failures = new List<string>();
         foreach (var level in assets.Levels(path, allLevels))
         {
             levels.Add(level.Path); Console.WriteLine($"Reading {level.Path}");
             foreach (var component in level.Objects.OfType<UPrimitiveComponent>())
             {
+                var componentPath = component.GetPathName();
+                if (Excluded(componentPath))
+                {
+                    // Doors export in their serialized closed state and spawn barriers still
+                    // stand; neither exists during a round, so both are dropped entirely.
+                    excluded++; continue;
+                }
                 if (component is not (UStaticMeshComponent or UBrushComponent or USkeletalMeshComponent or UShapeComponent))
                 {
                     // Explicitly exclude effects and editor annotations, never unknown geometry.
@@ -138,7 +145,11 @@ public sealed class MapExporter(GameAssets assets)
         }
         foreach (var (file, _) in outputs) File.Move(Path.Combine(staging, file), Path.Combine(output, file), true);
         Directory.Delete(staging); // This uniquely-created directory is now empty.
-        Console.WriteLine($"Exported {levels.Count} levels, {instances} mesh instances, {visual.TextureCount} textures. Visual {visual.NodeCount}, player {player.NodeCount}, projectile {projectile.NodeCount} nodes.");
+        Console.WriteLine($"Exported {levels.Count} levels, {instances} mesh instances, {visual.TextureCount} textures. Visual {visual.NodeCount}, player {player.NodeCount}, projectile {projectile.NodeCount} nodes. Excluded {excluded} door/barrier components.");
+
+        static bool Excluded(string path) =>
+            path.Contains("DomeSpawnMarker", StringComparison.OrdinalIgnoreCase) ||
+            (path.Contains("WindowShield", StringComparison.OrdinalIgnoreCase) && path.Contains("DoorPiece", StringComparison.OrdinalIgnoreCase));
 
         void AddCollision(UBodySetup body, UPrimitiveComponent component, Matrix4x4 transform, string label, UStaticMesh? sourceMesh = null)
         {
