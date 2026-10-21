@@ -1,0 +1,53 @@
+name: Windows release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: ./setup.ps1
+      - name: Build and test
+        run: |
+          dotnet build tests/Extractor.Tests -c Release -m:1 -p:UseSharedCompilation=false -p:CUE4PARSE_SKIP_NATIVE=true
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          dotnet tests/Extractor.Tests/bin/Release/net10.0/Extractor.Tests.dll
+          if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
+      - name: Publish self-contained Windows x64 package
+        run: |
+          dotnet publish src/Extractor -c Release -r win-x64 --self-contained true -m:1 -p:UseSharedCompilation=false -p:CUE4PARSE_SKIP_NATIVE=true -p:PublishTrimmed=false -o dist/windows
+          if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
+          Copy-Item README.md dist/windows/README.md
+          Copy-Item vendor/CUE4Parse/LICENSE dist/windows/CUE4Parse-LICENSE.txt
+          Get-ChildItem dist/windows -Filter *.pdb -Recurse | Remove-Item
+          Compress-Archive -Path dist/windows/* -DestinationPath dist/valorant-map-extractor-win-x64.zip
+          $hash = (Get-FileHash dist/valorant-map-extractor-win-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  valorant-map-extractor-win-x64.zip" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - name: Smoke-test unpacked package
+        run: |
+          Expand-Archive dist/valorant-map-extractor-win-x64.zip dist/smoke
+          & ./dist/smoke/valorant-map-extractor.exe help
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged executable failed' }
+      - name: Attach downloads to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$env:RELEASE_TAG" dist/valorant-map-extractor-win-x64.zip dist/SHA256SUMS.txt --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Release upload failed' }
