@@ -48,7 +48,7 @@ All three files use right-handed Y-up coordinates in metres: `(UE X, UE Z, UE Y)
 
 Collision comes from `UBodySetup`, not reconstructed visual geometry:
 
-- Brushes owned by `AkAcousticPortal`, `AkSpatialAudioVolume`, and `NavMeshBoundsVolume` describe nonphysical audio/navigation regions and are excluded from both collision exports. Their omitted native defaults must not be interpreted as `BlockAll`. Actual blocking volumes in those same sublevels are retained.
+- Brushes owned by `AkAcousticPortal`, `AkSpatialAudioVolume`, `NavMeshBoundsVolume`, `NavModifierVolume`, `LightmassCharacterIndirectDetailVolume`, `LightmassImportanceVolume`, `PrecomputedVisibilityVolume`, `PostProcessVolume`, and `FogIntensityVolume` describe nonphysical audio/navigation/rendering regions and are excluded from both collision exports. Their omitted native defaults must not be interpreted as `BlockAll`. Actual blocking volumes in those same sublevels are retained.
 
 - Stored boxes and convex vertices/triangle topology are retained. Convex face winding is oriented outward after local transforms; faces are not rebuilt.
 - `UseComplexAsSimple` uses the original cooked Chaos triangle payload. The focused decoder validates type flags, counts, index ranges, stored bounds and complete byte consumption. This build labels those payloads `PhysXPC`, despite their Chaos layout.
@@ -93,3 +93,4 @@ On GitHub, open Releases, create a release with a version tag (for example `v0.1
 Research references: [FModel](https://github.com/4sval/FModel), [Uiana MapImporter](https://github.com/djhaled/Uiana-MapImporter), [UnrealAssetScout](https://github.com/AndrewSav/UnrealAssetScout), and [ValorantBrowser](https://github.com/Shreshth1x/ValorantBrowser). These informed investigation; their existence was not taken as proof of current collision support.
 
 Keep exported game assets local. This repository contains only extractor code, tests and build configuration.
+
