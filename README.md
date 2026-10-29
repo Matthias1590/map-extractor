@@ -48,6 +48,8 @@ All three files use right-handed Y-up coordinates in metres: `(UE X, UE Z, UE Y)
 
 Collision comes from `UBodySetup`, not reconstructed visual geometry:
 
+- For the static-world lineup prototype, collision owned by `BP_BlockingVolumeMoveable_C` is intentionally omitted from both exports. This ignores dynamic blocker state, including the movable blockers used by doors. Ordinary movable meshes and static blockers are retained; this policy does not imply that all movable blockers are doors.
+
 - Brushes owned by `AkAcousticPortal`, `AkSpatialAudioVolume`, `NavMeshBoundsVolume`, `NavModifierVolume`, `LightmassCharacterIndirectDetailVolume`, `LightmassImportanceVolume`, `PrecomputedVisibilityVolume`, `PostProcessVolume`, and `FogIntensityVolume` describe nonphysical audio/navigation/rendering regions and are excluded from both collision exports. Their omitted native defaults must not be interpreted as `BlockAll`. Actual blocking volumes in those same sublevels are retained.
 
 - Stored boxes and convex vertices/triangle topology are retained. Convex face winding is oriented outward after local transforms; faces are not rebuilt.
