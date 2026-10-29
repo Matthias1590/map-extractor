@@ -48,7 +48,7 @@ All three files use right-handed Y-up coordinates in metres: `(UE X, UE Z, UE Y)
 
 Collision comes from `UBodySetup`, not reconstructed visual geometry:
 
-- For the static-world lineup prototype, collision owned by `BP_BlockingVolumeMoveable_C` is intentionally omitted from both exports. This ignores dynamic blocker state, including the movable blockers used by doors. Ordinary movable meshes and static blockers are retained; this policy does not imply that all movable blockers are doors.
+- For the static-world lineup prototype, collision owned by `BP_BlockingVolumeMoveable_C` or `SpawnBarrierProjectile_C` is intentionally omitted from both exports. This ignores dynamic blocker state, including the movable blockers used by doors. Ordinary movable meshes and static blockers are retained; this policy does not imply that all movable blockers are doors.
 
 - Brushes owned by `AkAcousticPortal`, `AkSpatialAudioVolume`, `NavMeshBoundsVolume`, `NavModifierVolume`, `LightmassCharacterIndirectDetailVolume`, `LightmassImportanceVolume`, `PrecomputedVisibilityVolume`, `PostProcessVolume`, and `FogIntensityVolume` describe nonphysical audio/navigation/rendering regions and are excluded from both collision exports. Their omitted native defaults must not be interpreted as `BlockAll`. Actual blocking volumes in those same sublevels are retained.
 
@@ -95,4 +95,3 @@ On GitHub, open Releases, create a release with a version tag (for example `v0.1
 Research references: [FModel](https://github.com/4sval/FModel), [Uiana MapImporter](https://github.com/djhaled/Uiana-MapImporter), [UnrealAssetScout](https://github.com/AndrewSav/UnrealAssetScout), and [ValorantBrowser](https://github.com/Shreshth1x/ValorantBrowser). These informed investigation; their existence was not taken as proof of current collision support.
 
 Keep exported game assets local. This repository contains only extractor code, tests and build configuration.
-

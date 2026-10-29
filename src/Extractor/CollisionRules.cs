@@ -43,7 +43,7 @@ public sealed class CollisionRules
         // Static-world prototype policy: ignore the game's movable blocking-volume
         // actors. This is intentional simplification, not recovered runtime state.
         // Do not discard every movable mesh (ordinary props may use that mobility).
-        if (component.Outer?.Load()?.ExportType == "BP_BlockingVolumeMoveable_C")
+        if (component.Outer?.Load()?.ExportType is "BP_BlockingVolumeMoveable_C" or "SpawnBarrierProjectile_C")
             return false;
         // These native volume classes use brushes to describe audio/navigation/lighting regions,
         // not physical obstacles. Their cooked instances can omit the native collision
@@ -75,4 +75,5 @@ public sealed class CollisionRules
         return response.EndsWith("ECR_Block", StringComparison.Ordinal);
     }
 }
+
 
