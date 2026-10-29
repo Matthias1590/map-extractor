@@ -40,6 +40,14 @@ public sealed class CollisionRules
     }
     public bool Blocks(UPrimitiveComponent component, UBodySetup? body, string channel)
     {
+        // These native volume classes use brushes to describe audio/navigation regions,
+        // not physical obstacles. Their cooked instances can omit the native collision
+        // defaults; falling back to BlockAll creates invisible walls across passages.
+        // Match owner types, never map/sublevel or instance names: real blocking
+        // volumes may coexist in the same sublevel.
+        if (component is UBrushComponent && component.Outer?.Load()?.ExportType is
+            "AkAcousticPortal" or "AkSpatialAudioVolume" or "NavMeshBoundsVolume")
+            return false;
         // Component values override template values; body defaults establish the mesh's settings.
         var state = body != null ? Properties.Struct(body, "DefaultInstance") : new JObject();
         state.Merge(Properties.Struct(component, "BodyInstance"), new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Replace });

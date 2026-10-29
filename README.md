@@ -48,6 +48,8 @@ All three files use right-handed Y-up coordinates in metres: `(UE X, UE Z, UE Y)
 
 Collision comes from `UBodySetup`, not reconstructed visual geometry:
 
+- Brushes owned by `AkAcousticPortal`, `AkSpatialAudioVolume`, and `NavMeshBoundsVolume` describe nonphysical audio/navigation regions and are excluded from both collision exports. Their omitted native defaults must not be interpreted as `BlockAll`. Actual blocking volumes in those same sublevels are retained.
+
 - Stored boxes and convex vertices/triangle topology are retained. Convex face winding is oriented outward after local transforms; faces are not rebuilt.
 - `UseComplexAsSimple` uses the original cooked Chaos triangle payload. The focused decoder validates type flags, counts, index ranges, stored bounds and complete byte consumption. This build labels those payloads `PhysXPC`, despite their Chaos layout.
 - Original spheres/capsules are triangulated for GLB interchange. Their analytical dimensions and local transform remain in small node extras. Tessellation uses a 0.1 cm angular chord budget in local space; scaling can increase world-space error. These are representations of stored primitives, not generated collision hulls.
